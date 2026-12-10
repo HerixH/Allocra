@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { IndexDocument } from "@/components/index-document";
 import { readLocalIndex, removeLocalIndex, saveLocalIndex } from "@/lib/storage";
 import type { ComposedIndex } from "@/lib/types";
@@ -16,6 +17,7 @@ export function IndexViewer() {
   const [stance, setStance] = useState("");
   const [error, setError] = useState("");
   const [origin, setOrigin] = useState<"local" | "protocol">("protocol");
+  const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
     const local = readLocalIndex(id);
@@ -45,10 +47,7 @@ export function IndexViewer() {
     router.push(`/indexes/${stored.id}`);
   }
 
-  function removeSaved() {
-    if (!index) return;
-    const confirmed = window.confirm(`Remove ${index.name} from this browser?`);
-    if (!confirmed) return;
+  function confirmRemove() {
     removeLocalIndex(id);
     router.push("/");
   }
@@ -74,10 +73,17 @@ export function IndexViewer() {
           origin === "protocol" ? (
             <button className="button" type="button" onClick={saveCopy}>Save a snapshot in this browser</button>
           ) : (
-            <button className="button secondary" type="button" onClick={removeSaved}>Remove from this browser</button>
+            <button className="button secondary" type="button" onClick={() => setConfirming(true)}>Remove from this browser</button>
           )
         }
       />
+      {confirming ? (
+        <ConfirmDialog
+          message={`Remove ${index.name} from this browser?`}
+          onCancel={() => setConfirming(false)}
+          onConfirm={confirmRemove}
+        />
+      ) : null}
     </div>
   );
 }

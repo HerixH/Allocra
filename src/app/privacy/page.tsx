@@ -25,7 +25,12 @@ export default function PrivacyPage() {
         <li><span className="mono">allocra.marks.v1</span> stores the reference-level readings for an index on this browser.</li>
       </ul>
       <p>
-        Remove on the dashboard, on Explore, or on the index page deletes that saved index and its readings. Clearing this site’s data in the browser deletes all of them. Another browser, or another person, does not receive those copies.
+        Remove on the dashboard, on Explore, or on the index page asks you to confirm inside the page, then deletes that saved index and its readings. Clearing this site’s data in the browser deletes all of them. Another browser, or another person, does not receive those copies.
+      </p>
+
+      <h2>What a page load reads</h2>
+      <p>
+        Dashboard, Explore, Universe, and an index page ask this site to read the public Coinbase Tokenized Stocks API. The server uses that list to build the books on the page. The request does not include your saved indexes, your creator label, or a wallet address. This build keeps the reply in server memory for about a minute, then reads the list again.
       </p>
 
       <h2>What a construct request sends</h2>

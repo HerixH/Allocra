@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CompanyMark } from "@/components/company-mark";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { money, percentFromBps, shortHash } from "@/lib/format";
 import { metricsFor } from "@/lib/metrics";
 import { loadLocalIndexes, removeLocalIndex } from "@/lib/storage";
@@ -29,6 +30,7 @@ export function Dashboard({
 }) {
   const [localBooks, setLocalBooks] = useState<DashboardBook[]>([]);
   const [selected, setSelected] = useState(books[0]?.id ?? "");
+  const [pending, setPending] = useState<DashboardBook | null>(null);
 
   function refreshLocal() {
     setLocalBooks(
@@ -47,11 +49,11 @@ export function Dashboard({
   const catalog = useMemo(() => [...books, ...localBooks], [books, localBooks]);
   const current = catalog.find((book) => book.id === selected) ?? catalog[0];
 
-  function removeSaved(book: DashboardBook) {
-    const confirmed = window.confirm(`Remove ${book.index.name} from this browser?`);
-    if (!confirmed) return;
-    removeLocalIndex(book.id);
-    if (selected === book.id) setSelected(books[0]?.id ?? "");
+  function confirmRemove() {
+    if (!pending) return;
+    removeLocalIndex(pending.id);
+    if (selected === pending.id) setSelected(books[0]?.id ?? "");
+    setPending(null);
     refreshLocal();
   }
 
@@ -93,7 +95,7 @@ export function Dashboard({
               <button type="button" className="saved-name" onClick={() => setSelected(book.id)}>
                 {book.index.name}
               </button>
-              <button type="button" className="text-remove" onClick={() => removeSaved(book)}>
+              <button type="button" className="text-remove" onClick={() => setPending(book)}>
                 Remove
               </button>
             </span>
@@ -110,23 +112,53 @@ export function Dashboard({
 
       <section className="dash-main">
         <article className="panel">
-          <div className="row-between">
+          <div>
             <h3>Reference values</h3>
             <span className="quiet">Chainlink NAV · not a return</span>
           </div>
-          <div className="nav-chart" aria-hidden="true">
-            {current.index.holdings.map((holding) => (
-              <div className="nav-col" key={holding.symbol}>
-                <i
-                  className={holding.navPrice == null ? "empty" : ""}
-                  style={holding.navPrice == null ? undefined : { height: `${Math.max(12, (holding.navPrice / maxNav) * 100)}%` }}
-                />
-                <CompanyMark symbol={holding.symbol} name={holding.name} iconUrl={holding.iconUrl} size="sm" />
-                <b className="mono">{holding.symbol.replace(/c$/, "")}</b>
+          <div className="nav-chart">
+            <div className="nav-guides" aria-hidden="true">
+              <span /><span /><span />
+            </div>
+            <div className="nav-col nav-scale" aria-hidden="true">
+              <div className="nav-track">
+                {[1, 0.5, 0].map((step) => (
+                  <span key={step} className="nav-tick" style={{ bottom: `calc((100% - var(--plot-head)) * ${step})` }}>
+                    {axisNav(maxNav * step)}
+                  </span>
+                ))}
               </div>
-            ))}
+              <span className="nav-scale-mark" />
+              <b>&nbsp;</b>
+            </div>
+            {current.index.holdings.map((holding, index) => {
+              const share = holding.navPrice == null || maxNav <= 0 ? 0 : holding.navPrice / maxNav;
+              const bar = holding.navPrice == null ? "8px" : `max(12px, calc((100% - var(--plot-head)) * ${share}))`;
+              const label = holding.navPrice == null ? "—" : `${Math.round(share * 100)}%`;
+              const ticker = holding.symbol.replace(/c$/, "");
+              const navLabel = holding.navPrice == null ? "—" : money(holding.navPrice);
+              return (
+                <div
+                  className="nav-col"
+                  key={holding.symbol}
+                  style={{ ["--bar" as string]: bar, ["--bar-fill" as string]: SLICES[index % SLICES.length] }}
+                  role="img"
+                  aria-label={`${ticker} ${navLabel}, ${label} of the tallest reference value`}
+                >
+                  <div className="nav-track">
+                    <span className="nav-pct">
+                      {navLabel}
+                      {holding.navPrice == null ? null : <small>{label}</small>}
+                    </span>
+                    <i className={holding.navPrice == null ? "empty" : ""} />
+                  </div>
+                  <CompanyMark symbol={holding.symbol} name={holding.name} iconUrl={holding.iconUrl} size="sm" />
+                  <b className="mono">{ticker}</b>
+                </div>
+              );
+            })}
           </div>
-          <p className="quiet">Bar height is the published reference value. A missing NAV stays flat. Nothing here is a backfilled price path.</p>
+          <p className="quiet">Each bar is marked with its published NAV and that value against the tallest name. The side scale measures the same dollars. A missing NAV stays flat. Nothing here is a backfilled price path.</p>
         </article>
         <article className="panel">
           <div className="row-between">
@@ -146,7 +178,7 @@ export function Dashboard({
                   <i style={{ background: SLICES[index % SLICES.length] }} />
                   <span className="identity">
                     <CompanyMark symbol={holding.symbol} name={holding.name} iconUrl={holding.iconUrl} size="sm" />
-                    <span className="mono">{holding.symbol}</span>
+                    <span className="mono">{holding.symbol.replace(/c$/, "")}</span>
                   </span>
                   <span>{percentFromBps(holding.weightBps)}</span>
                 </li>
@@ -210,8 +242,21 @@ export function Dashboard({
           <div className="event"><i>R</i><div><b>Registry not deployed</b><p>The createIndex call is ready. The contract still holds nothing.</p></div></div>
         </article>
       </section>
+      {pending ? (
+        <ConfirmDialog
+          message={`Remove ${pending.index.name} from this browser?`}
+          onCancel={() => setPending(null)}
+          onConfirm={confirmRemove}
+        />
+      ) : null}
     </div>
   );
+}
+
+function axisNav(value: number): string {
+  if (value <= 0) return "$0";
+  if (value >= 100) return `$${Math.round(value).toLocaleString("en-US")}`;
+  return `$${value.toFixed(0)}`;
 }
 
 function Kpi({ label, value, note, tone }: { label: string; value: string; note: string; tone?: "up" | "down" }) {

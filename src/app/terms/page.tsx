@@ -27,7 +27,7 @@ export default function TermsPage() {
         Allocra does not custody assets, pool funds, or route orders. It does not offer tokenized stocks to US persons. It is not a broker, an exchange, a fund, or an investment adviser. Nothing on the site is an offer to buy or sell a security or a token.
       </p>
       <p>
-        A Chainlink NAV is a total-return reference value. Allocra does not settle trades against it. Feeds can go stale outside market hours, and a stale NAV can still appear in a ranking.
+        A Chainlink NAV is a total-return reference value. Allocra does not settle trades against it. Feeds can go stale outside market hours, and a stale NAV can still appear in a ranking. A percentage on a reference bar compares that token’s published NAV with the tallest NAV in the same book. The allocation ring shows target weights. Neither figure is an executable price.
       </p>
 
       <h2>Your responsibility</h2>

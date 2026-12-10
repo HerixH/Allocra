@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { percentFromBps, shortHash } from "@/lib/format";
 import { metricsFor } from "@/lib/metrics";
 import { loadLocalIndexes, removeLocalIndex } from "@/lib/storage";
@@ -19,6 +20,7 @@ export function ExploreBoard() {
   const [protocols, setProtocols] = useState<ProtocolCard[]>([]);
   const [local, setLocal] = useState<StoredIndex[]>([]);
   const [error, setError] = useState("");
+  const [pending, setPending] = useState<{ id: string; name: string } | null>(null);
 
   useEffect(() => {
     setLocal(loadLocalIndexes());
@@ -33,10 +35,10 @@ export function ExploreBoard() {
       });
   }, []);
 
-  function removeSaved(id: string, name: string) {
-    const confirmed = window.confirm(`Remove ${name} from this browser?`);
-    if (!confirmed) return;
-    removeLocalIndex(id);
+  function confirmRemove() {
+    if (!pending) return;
+    removeLocalIndex(pending.id);
+    setPending(null);
     setLocal(loadLocalIndexes());
   }
 
@@ -94,7 +96,7 @@ export function ExploreBoard() {
                         className="text-remove"
                         onClick={(event) => {
                           event.stopPropagation();
-                          removeSaved(row.id, row.index.name);
+                          setPending({ id: row.id, name: row.index.name });
                         }}
                       >
                         Remove
@@ -108,6 +110,13 @@ export function ExploreBoard() {
         </table>
         {rows.length === 0 && !error ? <p className="empty">Loading the live compositions…</p> : null}
       </div>
+      {pending ? (
+        <ConfirmDialog
+          message={`Remove ${pending.name} from this browser?`}
+          onCancel={() => setPending(null)}
+          onConfirm={confirmRemove}
+        />
+      ) : null}
     </div>
   );
 }

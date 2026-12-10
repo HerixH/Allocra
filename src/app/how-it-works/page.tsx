@@ -39,7 +39,13 @@ export default function HowItWorksPage() {
 
       <h2>What the charts show</h2>
       <p>
-        A bar is the current published NAV for that token, scaled against the highest NAV in the selected book. A missing NAV stays flat. The reference level starts at 100 the first time this browser sees a NAV for every holding, and it moves only after a later reading on this device.
+        The reference chart reads the published Chainlink NAV for each name in the book. The scale on the side is that NAV in dollars. The figure on a bar is the same dollar amount, and the percentage under it compares that NAV with the tallest name in the book. A missing NAV stays flat and shows a dash. Those percentages are not target weights, and they are not returns.
+      </p>
+      <p>
+        The allocation ring is the target book. Equal weight gives every selected name the same share, so five names are 20% each. Those slices sum to 100%.
+      </p>
+      <p>
+        The reference level on the dashboard reads 100 when every holding in the selected book has a published NAV. It is a starting mark, not a backfilled price path. On an index page, the level starts at 100 the first time this browser sees a NAV for every holding, and it moves only after a later reading on this device. Those readings stay in <span className="mono">allocra.marks.v1</span>.
       </p>
 
       <h2>What stays with you</h2>
