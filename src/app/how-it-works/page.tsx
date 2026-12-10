@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import { LegalPage } from "@/components/legal-page";
+
+export const metadata: Metadata = {
+  title: "How Allocra works",
+  description: "How Allocra turns a written rule into a public target book of Coinbase tokenized stocks on Base.",
+};
+
+export default function HowItWorksPage() {
+  return (
+    <LegalPage
+      kicker="Platform"
+      title="How Allocra works"
+      lede="You write a rule. Allocra reads the live Base tokenized-stock list, publishes a target book, and keeps the wallet with the holder."
+    >
+      <h2>The universe</h2>
+      <p>
+        Names come from the public Coinbase Tokenized Stocks API. Allocra keeps tokens with a positive supply on Base. A ticker ends in <span className="mono">c</span>, such as NVDAc. The contract address is the identity of the token.
+      </p>
+
+      <h2>A prompt becomes a book</h2>
+      <p>
+        The constructor reads the theme, the number of names, and the weight rule in your sentence. Themes come from an Allocra curator map of each issuer’s business. A prompt with no matching theme returns no book.
+      </p>
+      <p>
+        Qualifying names are ordered by theme fit, then by reference capitalization. A primary theme match ranks ahead of a secondary match. A name with a published NAV ranks ahead of a name without one. Reference capitalization is the Chainlink total-return NAV multiplied by the raw token supply. The NAV already includes the multiplier, so Allocra does not multiply by it again.
+      </p>
+      <p>
+        “Weakest”, “smallest”, and “lowest” select the smallest reference capitalizations in the theme. The rank uses that size figure. Earnings, losses, and price declines are absent from the feed.
+      </p>
+
+      <h2>Weights and the rules hash</h2>
+      <p>
+        Equal weight gives every selected name the same target. The targets are stored in basis points and sum to 10,000. A single-name cap can raise the number of holdings so the cap still fits. A reference-capitalization weight is used when the prompt asks for it and at least two holdings have a NAV.
+      </p>
+      <p>
+        The rules hash is a SHA-256 fingerprint of the methodology: the prompt, the themes, the count, the ranking text, the weight rule, and the disclosed limits. The hash is the public identity of the rule.
+      </p>
+
+      <h2>What the charts show</h2>
+      <p>
+        A bar is the current published NAV for that token, scaled against the highest NAV in the selected book. A missing NAV stays flat. The reference level starts at 100 the first time this browser sees a NAV for every holding, and it moves only after a later reading on this device.
+      </p>
+
+      <h2>What stays with you</h2>
+      <p>
+        Saving an index writes it to this browser. Removing it deletes that local copy. Allocra does not custody the tokens, pool funds, or route an order. Matching a target, when you choose to, is a transaction from a wallet you control.
+      </p>
+
+      <h2>The registry</h2>
+      <p>
+        The IndexRegistry contract is written to store a name, the rules hash, and the target weights. It is built so it cannot hold tokens. It is not deployed. Until a deployment is live, the registration call on an index page is a preview, and the dashboard says so.
+      </p>
+    </LegalPage>
+  );
+}
