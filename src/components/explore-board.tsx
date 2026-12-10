@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { Loader } from "@/components/loader";
+import { beginRoute } from "@/components/route-progress";
 import { percentFromBps, shortHash } from "@/lib/format";
 import { metricsFor } from "@/lib/metrics";
 import { loadLocalIndexes, removeLocalIndex } from "@/lib/storage";
@@ -75,9 +77,9 @@ export function ExploreBoard() {
                   key={row.id}
                   className="explore-row"
                   tabIndex={0}
-                  onClick={() => router.push(href)}
+                  onClick={() => { beginRoute(); router.push(href); }}
                   onKeyDown={(event) => {
-                    if (event.key === "Enter") router.push(href);
+                    if (event.key === "Enter") { beginRoute(); router.push(href); }
                   }}
                 >
                   <td className="index-main" data-label="Index">
@@ -108,7 +110,7 @@ export function ExploreBoard() {
             })}
           </tbody>
         </table>
-        {rows.length === 0 && !error ? <p className="empty">Loading the live compositions…</p> : null}
+        {rows.length === 0 && !error ? <Loader label="Loading the live compositions…" /> : null}
       </div>
       {pending ? (
         <ConfirmDialog

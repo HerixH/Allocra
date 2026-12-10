@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { CompanyMark } from "@/components/company-mark";
+import { Loader } from "@/components/loader";
 import { compactNumber, money, shortAddress, when } from "@/lib/format";
 import { THEME_LABEL } from "@/lib/themes";
 import type { Stock, Theme } from "@/lib/types";
@@ -91,7 +92,7 @@ export function UniverseBrowser() {
             ))}
           </tbody>
         </table>
-        {stocks.length === 0 && !error ? <p className="empty">Reading the token list…</p> : null}
+        {stocks.length === 0 && !error ? <Loader label="Reading the token list…" /> : null}
       </div>
     </div>
   );

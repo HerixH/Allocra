@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CompanyMark } from "@/components/company-mark";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { Loader } from "@/components/loader";
 import { money, percentFromBps, shortHash } from "@/lib/format";
 import { metricsFor } from "@/lib/metrics";
 import { loadLocalIndexes, removeLocalIndex } from "@/lib/storage";
@@ -60,7 +61,7 @@ export function Dashboard({
   if (error && catalog.length === 0) {
     return <div className="warning" style={{ marginTop: 24 }}><p>{error}</p></div>;
   }
-  if (!current) return <p className="empty">Loading the live universe…</p>;
+  if (!current) return <Loader label="Loading the live universe…" />;
 
   const stats = metricsFor(current.index.holdings);
   const maxNav = Math.max(...current.index.holdings.map((holding) => holding.navPrice ?? 0), 1);
@@ -115,6 +116,7 @@ export function Dashboard({
           <div>
             <h3>Reference values</h3>
             <span className="quiet">Chainlink NAV · not a return</span>
+            <p className="quiet">Rules hash <span className="mono">{shortHash(current.index.rulesHash)}</span></p>
           </div>
           <div className="nav-chart">
             <div className="nav-guides" aria-hidden="true">
@@ -233,7 +235,6 @@ export function Dashboard({
           <div className="event"><i>01</i><div><b>Rebalance</b><p>Propose a new target after {percentFromBps(current.index.rules.rebalance.driftBps)} of drift. You approve the transaction.</p></div></div>
           <div className="event"><i>02</i><div><b>Weighting</b><p>{current.stance}</p></div></div>
           <div className="event"><i>03</i><div><b>Custody</b><p>Allocra holds none of these tokens. The registry records the hash and the targets.</p></div></div>
-          <p className="quiet mono" style={{ marginTop: 12 }}>{shortHash(current.index.rulesHash)}</p>
         </article>
         <article className="panel">
           <h3>Universe</h3>

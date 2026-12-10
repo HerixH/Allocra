@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark, BrandName } from "@/components/brand-mark";
+import { NetworkFacts } from "@/components/network-facts";
 
 export function SiteFooter() {
   return (
@@ -17,11 +18,7 @@ export function SiteFooter() {
             <p className="footer-note">
               Programmable stock indexes on Base. A methodology, a target book, and a rules hash. The wallet stays with the holder.
             </p>
-            <div className="footer-facts">
-              <span>Non-custodial</span>
-              <span>Base</span>
-              <span>Chain 8453</span>
-            </div>
+            <NetworkFacts className="footer-facts" />
           </div>
           <div>
             <p className="footer-label">Product</p>

@@ -9,5 +9,6 @@ dist
 contracts/out
 contracts/cache
 contracts/lib
+cache
 tsconfig.tsbuildinfo
 next-env.d.ts

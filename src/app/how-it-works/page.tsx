@@ -34,7 +34,7 @@ export default function HowItWorksPage() {
         Equal weight gives every selected name the same target. The targets are stored in basis points and sum to 10,000. A single-name cap can raise the number of holdings so the cap still fits. A reference-capitalization weight is used when the prompt asks for it and at least two holdings have a NAV.
       </p>
       <p>
-        The rules hash is a SHA-256 fingerprint of the methodology: the prompt, the themes, the count, the ranking text, the weight rule, and the disclosed limits. The hash is the public identity of the rule.
+        The rules hash is a SHA-256 fingerprint of the methodology: the prompt, the themes, the count, the ranking text, the weight rule, and the disclosed limits. The hash is the public identity of the rule. Its short form is shown with the reference values. Earnings and yields stay out of that feed.
       </p>
 
       <h2>What the charts show</h2>

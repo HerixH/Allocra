@@ -66,6 +66,7 @@ export function IndexDocument({
                 ? "100 is this browser’s first reference snapshot."
                 : `${metrics.navCovered} of ${metrics.holdings} holdings have a NAV.`}
             </p>
+            <p className="quiet">Rules hash <span className="mono">{shortHash(index.rulesHash)}</span></p>
           </div>
           <Sparkline points={mark.points} />
         </div>
@@ -142,7 +143,7 @@ export function IndexDocument({
           <div><dt>Rebalance</dt><dd>{percentFromBps(index.rules.rebalance.driftBps)} drift · you approve</dd></div>
           <div><dt>Custody</dt><dd>None</dd></div>
         </dl>
-        <p className="quiet">NAVs are reference values. Earnings and yields are not in the feed. <span className="mono">{shortHash(index.rulesHash)}</span></p>
+        <p className="quiet">NAVs are reference values. Earnings and yields are not in the feed.</p>
         <details className="fold">
           <summary>Registration call · not deployed</summary>
           <pre className="payload">{JSON.stringify(payload, null, 2)}</pre>

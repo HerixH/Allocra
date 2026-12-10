@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandMark, BrandName } from "@/components/brand-mark";
+import { NetworkFacts } from "@/components/network-facts";
 
 const LINKS = [
   { href: "/", label: "Dashboard" },
@@ -10,6 +11,12 @@ const LINKS = [
   { href: "/explore", label: "Explore" },
   { href: "/universe", label: "Universe" },
 ];
+
+function sectionActive(href: string, pathname: string) {
+  if (href === "/") return pathname === "/";
+  if (href === "/explore") return pathname.startsWith("/explore") || pathname.startsWith("/indexes");
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -26,26 +33,22 @@ export function SiteHeader() {
         </Link>
         <nav className="nav">
           {LINKS.map((link) => {
-            const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
+            const active = sectionActive(link.href, pathname);
             return (
-              <Link key={link.href} href={link.href} className={active ? "active" : ""}>
+              <Link key={link.href} href={link.href} className={active ? "active" : ""} aria-current={active ? "page" : undefined}>
                 {link.label}
               </Link>
             );
           })}
         </nav>
-        <p className="header-facts">
-          <span>Non-custodial</span>
-          <span>Base</span>
-          <span>Chain 8453</span>
-        </p>
+        <NetworkFacts className="header-facts" />
       </div>
     </header>
     <nav className="tabbar" aria-label="Sections">
       {LINKS.map((link) => {
-        const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
+        const active = sectionActive(link.href, pathname);
         return (
-          <Link key={link.href} href={link.href} className={active ? "active" : ""}>
+          <Link key={link.href} href={link.href} className={active ? "active" : ""} aria-current={active ? "page" : undefined}>
             {link.label}
           </Link>
         );

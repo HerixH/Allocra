@@ -3,6 +3,8 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { IndexDocument } from "@/components/index-document";
+import { Loader } from "@/components/loader";
+import { beginRoute } from "@/components/route-progress";
 import { saveLocalIndex } from "@/lib/storage";
 import type { ComposedIndex } from "@/lib/types";
 
@@ -57,6 +59,7 @@ export function Creator() {
   function publish() {
     if (!result || result.index.status !== "ready") return;
     const stored = saveLocalIndex(result.index, creator || "You", name || result.index.name);
+    beginRoute();
     router.push(`/indexes/${stored.id}`);
   }
 
@@ -102,7 +105,7 @@ export function Creator() {
               stockCount={result.stockCount}
             />
           ) : pending ? (
-            <section className="panel"><p className="quiet">Reading token contracts, supplies, multipliers, and reference values.</p></section>
+            <Loader label="Reading token contracts, supplies, multipliers, and reference values." />
           ) : null}
         </div>
       </div>

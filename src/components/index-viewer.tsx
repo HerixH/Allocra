@@ -5,6 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { IndexDocument } from "@/components/index-document";
+import { Loader } from "@/components/loader";
+import { beginRoute } from "@/components/route-progress";
 import { readLocalIndex, removeLocalIndex, saveLocalIndex } from "@/lib/storage";
 import type { ComposedIndex } from "@/lib/types";
 
@@ -44,11 +46,13 @@ export function IndexViewer() {
   function saveCopy() {
     if (!index) return;
     const stored = saveLocalIndex({ ...index, id: undefined }, index.creator, index.name);
+    beginRoute();
     router.push(`/indexes/${stored.id}`);
   }
 
   function confirmRemove() {
     removeLocalIndex(id);
+    beginRoute();
     router.push("/");
   }
 
@@ -61,7 +65,7 @@ export function IndexViewer() {
     );
   }
 
-  if (!index) return <p className="empty">Loading the methodology…</p>;
+  if (!index) return <Loader label="Loading the methodology…" />;
 
   return (
     <div className="page-title">
