@@ -1,5 +1,6 @@
 import { themesFor } from "./themes";
 import type { Stock, UniverseSnapshot } from "./types";
+import { upstreamFetch } from "./upstream";
 
 const ENDPOINT = "https://api.coinbase.com/v1/tokenized-stocks";
 const CACHE_MS = 60_000;
@@ -24,6 +25,7 @@ type ApiPage = {
 };
 
 let cache: { at: number; snapshot: UniverseSnapshot } | null = null;
+let pending: Promise<UniverseSnapshot> | null = null;
 
 function normalize(token: ApiToken): Stock | null {
   if (!token.contract_address || !token.symbol || !token.name) return null;
@@ -45,9 +47,26 @@ function normalize(token: ApiToken): Stock | null {
   };
 }
 
-export async function getUniverse(): Promise<UniverseSnapshot> {
-  if (cache && Date.now() - cache.at < CACHE_MS) return cache.snapshot;
+export function getUniverse(): Promise<UniverseSnapshot> {
+  if (cache && Date.now() - cache.at < CACHE_MS) return Promise.resolve(cache.snapshot);
+  if (!pending) {
+    pending = loadUniverse()
+      .then((snapshot) => {
+        cache = { at: Date.now(), snapshot };
+        return snapshot;
+      })
+      .catch((error: unknown) => {
+        if (cache) return cache.snapshot;
+        throw error;
+      })
+      .finally(() => {
+        pending = null;
+      });
+  }
+  return pending;
+}
 
+async function loadUniverse(): Promise<UniverseSnapshot> {
   const stocks: Stock[] = [];
   let pageToken: string | undefined;
 
@@ -57,7 +76,7 @@ export async function getUniverse(): Promise<UniverseSnapshot> {
     url.searchParams.set("include_zero_supply", "false");
     if (pageToken) url.searchParams.set("page_token", pageToken);
 
-    const response = await fetch(url, { cache: "no-store" });
+    const response = await upstreamFetch(url);
     if (!response.ok) {
       throw new Error(`Tokenized Stocks API returned ${response.status}`);
     }
@@ -72,10 +91,9 @@ export async function getUniverse(): Promise<UniverseSnapshot> {
     pageToken = body.next_page_token;
   }
 
+  if (stocks.length === 0) throw new Error("The tokenized stock list came back empty.");
   stocks.sort((a, b) => a.symbol.localeCompare(b.symbol));
-  const snapshot = { fetchedAt: new Date().toISOString(), stocks };
-  cache = { at: Date.now(), snapshot };
-  return snapshot;
+  return { fetchedAt: new Date().toISOString(), stocks };
 }
 
 /** Total-return token price × raw token supply. The NAV already includes the multiplier. */

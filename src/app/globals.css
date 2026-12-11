@@ -587,6 +587,51 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   text-transform: uppercase;
 }
 .rule-grid dd { margin: 4px 0 0; font-size: 14px; }
+
+.venue { display: flex; flex-direction: column; gap: 16px; margin-top: 14px; }
+.venue-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.venue-stats div { padding: 10px 12px; border-radius: 12px; background: var(--bg-inset); }
+.venue-stats dt {
+  margin: 0;
+  color: var(--faint);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.venue-stats dd { margin: 4px 0 0; font-size: 14px; }
+.venue-label {
+  margin: 0 0 8px;
+  color: var(--faint);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-row span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.chip-row b {
+  color: var(--copper-deep);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  font-weight: 500;
+}
+.venue-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.venue-actions .button { display: inline-block; }
+.venue-actions .link { font-size: 13px; }
 .fold { margin-top: 8px; }
 .fold summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 .fold pre { margin-top: 10px; }

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { CompanyMark } from "@/components/company-mark";
+import { PartnerUsePanel } from "@/components/partner-use";
 import { percentFromBps, compactNumber, money, shortAddress, shortHash, when } from "@/lib/format";
 import { metricsFor } from "@/lib/metrics";
 import { registrationCall } from "@/lib/registry";
@@ -129,6 +130,16 @@ export function IndexDocument({
           </div>
         )}
       </section>
+
+      {index.holdings.length > 0 ? (
+        <PartnerUsePanel
+          holdings={index.holdings.map((holding) => ({
+            symbol: holding.symbol,
+            contractAddress: holding.contractAddress,
+            weightBps: holding.weightBps,
+          }))}
+        />
+      ) : null}
 
       <section className="panel">
         <div className="row-between">

@@ -94,6 +94,17 @@ test("an unrecognized theme returns no match instead of a random book", () => {
   assert.equal(index.holdings.length, 0);
 });
 
+test("named tickers become the book, in the order written", () => {
+  const index = composeIndex("Equal weight NVDAc, GOOGLc, METAc and AMZNc.", universe);
+  assert.deepEqual(
+    index.holdings.map((holding) => holding.symbol),
+    ["NVDAc", "GOOGLc", "METAc", "AMZNc"],
+  );
+  assert.equal(index.holdings.length, 4);
+  assert.ok(index.holdings.every((holding) => holding.weightBps === 2_500));
+  assert.ok(index.notes.some((note) => note.includes("written in the prompt")));
+});
+
 test("a tight single-name cap increases the holding count", () => {
   const index = composeIndex("Top 4 AI companies, max weight 10%.", universe);
   assert.ok(index.holdings.length >= 10);

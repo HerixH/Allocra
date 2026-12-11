@@ -112,18 +112,26 @@ type Ranked = {
 
 export function composeIndex(prompt: string, stocks: Stock[], overrides: ComposeOverrides = {}): ComposedIndex {
   const parsed = parsePrompt(prompt);
-  const themes = overrides.themes ?? parsed.themes;
+  const named = stocksNamedIn(prompt, stocks);
+  const pinned = named.length >= 2;
+  let themes = overrides.themes ?? parsed.themes;
   const universeRequested =
     overrides.themes !== undefined
       ? overrides.themes.length === 0
       : /entire universe|all tokenized stocks|whole universe/i.test(prompt);
-  if (themes.length === 0 && !universeRequested) {
+  if (!pinned && themes.length === 0 && !universeRequested) {
     return emptyIndex(prompt, themes, overrides.creator ?? "You");
   }
+  if (pinned && themes.length === 0) {
+    themes = [...new Set(named.flatMap((stock) => stock.primaryThemes))];
+  }
   const weighting = overrides.weighting ?? parsed.weighting;
-  let count = overrides.count ?? parsed.count;
+  let count = pinned ? named.length : overrides.count ?? parsed.count;
   const driftBps = overrides.driftBps ?? parsed.driftBps;
   const notes: string[] = [];
+  if (pinned) {
+    notes.push("These names were written in the prompt, so theme rank was not used.");
+  }
 
   const minNamesForCap = overrides.maxSingleNameBps
     ? Math.ceil(10_000 / overrides.maxSingleNameBps)
@@ -131,7 +139,7 @@ export function composeIndex(prompt: string, stocks: Stock[], overrides: Compose
       ? Math.ceil(10_000 / parsed.maxSingleNameBps)
       : count;
   const requestedMax = overrides.maxSingleNameBps ?? parsed.maxSingleNameBps;
-  if (requestedMax && count < minNamesForCap) {
+  if (!pinned && requestedMax && count < minNamesForCap) {
     notes.push(
       `The requested count was raised from ${count} to ${minNamesForCap} so no holding needs more than ${formatBps(requestedMax)} under the single-name cap.`,
     );
@@ -139,7 +147,9 @@ export function composeIndex(prompt: string, stocks: Stock[], overrides: Compose
   }
 
   const direction = parsed.direction;
-  const ranked = rank(stocks, themes, direction);
+  const ranked = pinned
+    ? named.map((stock) => ({ stock, score: 0, reasons: ["Named in the prompt."] }))
+    : rank(stocks, themes, direction);
   if (direction === "smallest") {
     notes.push(
       "Weakest means the smallest reference capitalization in this theme: total-return NAV times raw token supply. It is not an earnings, loss, or price-decline screen. Names without a published NAV stay behind names that have one.",
@@ -237,6 +247,25 @@ export function composeIndex(prompt: string, stocks: Stock[], overrides: Compose
   };
 }
 
+function stocksNamedIn(prompt: string, stocks: Stock[]): Stock[] {
+  const hits: { stock: Stock; at: number }[] = [];
+  for (const stock of stocks) {
+    const pattern = new RegExp(`\\b${stock.symbol.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+    const match = pattern.exec(prompt);
+    if (match) hits.push({ stock, at: match.index });
+  }
+  hits.sort((left, right) => left.at - right.at);
+  const seen = new Set<string>();
+  const ordered: Stock[] = [];
+  for (const hit of hits) {
+    const key = hit.stock.symbol.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    ordered.push(hit.stock);
+  }
+  return ordered;
+}
+
 function rank(stocks: Stock[], themes: Theme[], direction: RankDirection): Ranked[] {
   const scored = stocks.map((stock) => scoreStock(stock, themes));
   const themed = themes.length === 0 ? scored : scored.filter((item) => item.score >= 30);
@@ -313,6 +342,7 @@ function assignWeights(selected: Ranked[], weighting: WeightingMethod, maxBps: n
 }
 
 function themeMatchFor(themes: Theme[], notes: string[]): IndexRules["themeMatch"] {
+  if (notes.some((note) => note.includes("written in the prompt"))) return themes.length === 0 ? "universe" : "any";
   if (themes.length === 0) return "universe";
   if (themes.length > 1 && notes.some((note) => note.includes("union"))) return "any";
   if (themes.length > 1) return "all";
