@@ -38,7 +38,12 @@ export default function PrivacyPage() {
         Construct sends the prompt to this site’s <span className="mono">/api/compose</span> route. The server reads the public Coinbase Tokenized Stocks API and returns the book. This build does not write the prompt or the book to a database.
       </p>
       <p>
-        Company icons are loaded through <span className="mono">/api/icon</span>. That route fetches a public PNG from <span className="mono">metadata.coinbase.com</span> and returns it as an image. The request contains the icon address, and nothing else from your saved indexes.
+        Company icons are loaded through <span className="mono">/api/icon</span>. That route fetches a public PNG from <span className="mono">metadata.coinbase.com</span> and returns it as an image. The request contains the icon address, and nothing else from your saved indexes. If the icon does not arrive, the page shows a letter instead.
+      </p>
+
+      <h2>What a venue check sends</h2>
+      <p>
+        An index page sends each holding’s symbol, contract address, and weight to this site’s <span className="mono">/api/partners</span> route. The server uses those addresses to read Bankr’s public list of eligible index components and Base Stonk’s public count of paired launches. The request does not include a wallet address, a private key, or your saved creator label. This build does not write that check to a database.
       </p>
 
       <h2>What this build does not collect</h2>

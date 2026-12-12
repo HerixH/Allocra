@@ -40,12 +40,15 @@ export default function TermsPage() {
 
       <h2>Third-party data</h2>
       <p>
-        Token lists, supplies, multipliers, NAVs, and icons come from Coinbase and from Chainlink through Coinbase’s public API. Allocra can show a gap, a delay, or a change in that data. Availability of the API is outside this site’s control.
+        Token lists, supplies, multipliers, NAVs, and icons come from Coinbase and from Chainlink through Coinbase’s public API. An index page also reads Bankr’s public component list and Base Stonk’s public launch counts. Allocra can show a gap, a delay, or a change in that data. A missed reply means the check was not completed. It does not mean the book was rejected, and it does not create a pair. Availability of those services is outside this site’s control.
+      </p>
+      <p>
+        Allocra does not issue a token. A Bankr basket and a Base Stonk launch are actions you take on those sites, from a wallet you control. Tokenized-stock trades on Bankr are not offered to US persons and require Bankr’s own location check.
       </p>
 
       <h2>The software</h2>
       <p>
-        The site is provided as it runs. These pages describe this build on December 10, 2026. A later build can change the methodology text, and a changed methodology produces a new rules hash. These terms are a description of the product. They are not a substitute for advice from your own counsel.
+        The site is provided as it runs. These pages describe this build on December 12, 2026. A later build can change the methodology text, and a changed methodology produces a new rules hash. These terms are a description of the product. They are not a substitute for advice from your own counsel.
       </p>
     </LegalPage>
   );

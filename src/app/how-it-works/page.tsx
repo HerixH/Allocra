@@ -28,6 +28,9 @@ export default function HowItWorksPage() {
       <p>
         “Weakest”, “smallest”, and “lowest” select the smallest reference capitalizations in the theme. The rank uses that size figure. Earnings, losses, and price declines are absent from the feed.
       </p>
+      <p>
+        Two or more tickers written in the prompt become the book, in that order. Theme rank is not used for that book. A prompt that only asks for a smaller count still uses the rank, so a name inside that count stays in the book.
+      </p>
 
       <h2>Weights and the rules hash</h2>
       <p>
@@ -46,6 +49,14 @@ export default function HowItWorksPage() {
       </p>
       <p>
         The reference level on the dashboard reads 100 when every holding in the selected book has a published NAV. It is a starting mark, not a backfilled price path. On an index page, the level starts at 100 the first time this browser sees a NAV for every holding, and it moves only after a later reading on this device. Those readings stay in <span className="mono">allocra.marks.v1</span>.
+      </p>
+
+      <h2>Bankr and Base Stonk</h2>
+      <p>
+        An index page checks the open book against two public reads. Bankr reports which names can sit in a basket. If one name cannot, the open book stays as written and the page shows the basket that can. Base Stonk reports how many tokens other people have paired with those contracts.
+      </p>
+      <p>
+        Copying the Bankr message copies text for you to paste. Allocra does not submit that message, does not send an order, and does not launch a token. A Bankr index and a Base Stonk launch, if you make one, are transactions from a wallet you control.
       </p>
 
       <h2>What stays with you</h2>

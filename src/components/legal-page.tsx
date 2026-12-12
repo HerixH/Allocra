@@ -16,7 +16,7 @@ export function LegalPage({
       <p className="kicker">{kicker}</p>
       <h1>{title}</h1>
       <p className="lede">{lede}</p>
-      <p className="quiet">December 10, 2026</p>
+      <p className="quiet">December 12, 2026</p>
       {children}
     </article>
   );
